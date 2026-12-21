@@ -7,7 +7,7 @@
       "name": "astack",
       "source": "./plugins/astack",
       "description": "writing-documentation（文件撰寫規範，含 Diátaxis 與 GitHub Pages + Docusaurus 網站設定）、k8s-network-diagram（K8s 網路與封包路徑圖）。",
-      "version": "0.2.0"
+      "version": "0.3.0"
     }
   ]
 }

@@ -90,6 +90,21 @@ agy plugin list
 - 更新：`git pull` 後重新執行 `agy plugin install`。
 - 不支援用 marketplace 安裝：agy 1.6.1 讀不懂這個 repo 的 `marketplace.json` 格式。
 
+## 搭配 pstack
+
+同時裝了 [pstack](https://github.com/michael-denyer/pstack-claude) 時，加裝一份 playbook，讓 pstack 的 `poteto-mode` 把中文文件的工作交給 `astack:writing-documentation`：
+
+```bash
+mkdir -p ~/.agents/playbooks
+curl -fsSL -o ~/.agents/playbooks/writing-docs.md \
+  https://raw.githubusercontent.com/braveantony/agnet-skills/main/plugins/astack/playbooks/writing-docs.md
+```
+
+- 分工：中文文件用 `astack:writing-documentation`；英文的 commit message、PR 描述，照 pstack 原本的規則用 `technical-writing` 加 `unslop`。
+- 要放實體檔案，不能用符號連結：Claude Code 找檔案時不會跟著符號連結，pstack 會讀不到這份 playbook。
+- 更新：重新執行同一個 `curl` 指令。
+- 沒裝 pstack 時不需要這一步。
+
 ## 結構
 
 ```text
@@ -97,4 +112,5 @@ agy plugin list
 plugins/astack/.claude-plugin/plugin.json  plugin 設定
 plugins/astack/skills/<skill>/SKILL.md     skill 本體
 plugins/astack/hooks/                      Claude Code 開場提醒（SessionStart hook）
+plugins/astack/playbooks/                  搭配 pstack 的 playbook
 ```
