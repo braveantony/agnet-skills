@@ -1,8 +1,19 @@
 # astack
 
-Claude Code plugin。安裝後，skill 以 `astack:` 開頭呼叫，例如 `/astack:writing-documentation`。
+給 AI coding agent 用的 skills。可以裝在 Claude Code、Codex CLI、OpenCode、Antigravity CLI（agy）。
+
+## Skills
+
+| Skill | 用途 |
+|---|---|
+| [writing-documentation](plugins/astack/skills/writing-documentation/) | 產出文件時的固定規範，以漸進式披露組織：SKILL.md 只放每次都要遵守的規則與索引，細節依工作讀 `references/`（手冊格式、驗證與存證、網頁截圖、架構圖、網站結構、GitHub Pages + Docusaurus 網站設定、發布）。網站結構採 Diátaxis，原文收在 `diataxis/`（來自 joshuadavidthomas/agent-skills，MIT） |
+| [k8s-network-diagram](plugins/astack/skills/k8s-network-diagram/) | 畫 K8s 網路／封包路徑圖，節點、Pod、網卡、IP 依實際環境動態帶入。兩種風格：平面圖（One Light SVG＋步驟欄）、3D 互動頁（可旋轉、封包動畫、逐步播放，標籤自動避讓不擋圖） |
 
 ## 安裝
+
+以下指令都在實機或 container 裡實際執行過，測試版本：Claude Code 2.1.346、Codex CLI 0.179.0、OpenCode 1.18.3、Antigravity CLI 1.6.1。
+
+### Claude Code
 
 在 Claude Code 裡執行：
 
@@ -17,24 +28,71 @@ claude plugin marketplace add braveantony/agnet-skills
 claude plugin install astack@astack
 ```
 
-更新：
+- 開新的對話後，skill 以 `astack:` 開頭呼叫，例如 `/astack:writing-documentation`。
+- 更新：
+
+  ```bash
+  claude plugin marketplace update astack
+  claude plugin update astack@astack
+  ```
+
+### 其他工具共用：下載 repo
+
+Codex CLI、OpenCode、Antigravity CLI 都從本機的 repo 副本安裝，先下載一次：
 
 ```bash
-claude plugin marketplace update astack
-claude plugin update astack@astack
+git clone https://github.com/braveantony/agnet-skills.git ~/.local/share/astack
 ```
 
-## Skills
+更新時，先拉新版，再照各工具的「更新」做：
 
-| Skill | 呼叫方式 | 用途 |
-|---|---|---|
-| [writing-documentation](plugins/astack/skills/writing-documentation/) | `/astack:writing-documentation` | 產出文件時的固定規範，以漸進式披露組織：SKILL.md 只放每次都要遵守的規則與索引，細節依工作讀 `references/`（手冊格式、驗證與存證、網頁截圖、架構圖、網站結構、GitHub Pages + Docusaurus 網站設定、發布）。網站結構採 Diátaxis，原文收在 `diataxis/`（來自 joshuadavidthomas/agent-skills，MIT） |
-| [k8s-network-diagram](plugins/astack/skills/k8s-network-diagram/) | `/astack:k8s-network-diagram` | 畫 K8s 網路／封包路徑圖，節點、Pod、網卡、IP 依實際環境動態帶入。兩種風格：平面圖（One Light SVG＋步驟欄）、3D 互動頁（可旋轉、封包動畫、逐步播放，標籤自動避讓不擋圖） |
+```bash
+git -C ~/.local/share/astack pull
+```
+
+### Codex CLI
+
+把 skill 連結到 `~/.agents/skills`：
+
+```bash
+mkdir -p ~/.agents/skills
+ln -s ~/.local/share/astack/plugins/astack/skills/* ~/.agents/skills/
+```
+
+- 呼叫：輸入 `$writing-documentation`，或用 `/skills` 列出全部 skill。
+- 更新：`git pull` 後就生效，連結不用重做。沒出現時重開 Codex。
+
+### OpenCode
+
+OpenCode 也讀 `~/.agents/skills`。已經照 Codex CLI 做過，就不用再做；沒有的話執行同樣的指令：
+
+```bash
+mkdir -p ~/.agents/skills
+ln -s ~/.local/share/astack/plugins/astack/skills/* ~/.agents/skills/
+```
+
+- 確認：`opencode debug skill` 的輸出裡有 `writing-documentation` 與 `k8s-network-diagram`。
+- 呼叫：OpenCode 依 skill 的說明自動載入。
+- 更新：`git pull` 後重開 OpenCode。
+
+### Antigravity CLI
+
+把 repo 裡的 plugin 目錄安裝成 agy plugin：
+
+```bash
+agy plugin install ~/.local/share/astack/plugins/astack
+agy plugin list
+```
+
+- `agy plugin list` 應顯示 `astack`，`Components: 2 skills`。
+- 呼叫：在 agy 裡用 `/skills` 列出 skill。
+- 更新：`git pull` 後重新執行 `agy plugin install`。
+- 不支援用 marketplace 安裝：agy 1.6.1 讀不懂這個 repo 的 `marketplace.json` 格式。
 
 ## 結構
 
 ```text
-.claude-plugin/marketplace.json     marketplace：astack
-plugins/astack/.claude-plugin/plugin.json
-plugins/astack/skills/<skill>/SKILL.md
+.claude-plugin/marketplace.json            Claude Code 的 marketplace
+plugins/astack/.claude-plugin/plugin.json  plugin 設定
+plugins/astack/skills/<skill>/SKILL.md     skill 本體
 ```
