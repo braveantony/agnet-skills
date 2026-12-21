@@ -29,6 +29,7 @@ claude plugin install astack@astack
 ```
 
 - 開新的對話後，skill 以 `astack:` 開頭呼叫，例如 `/astack:writing-documentation`。
+- 開場提醒：每次對話開始、恢復、清空或壓縮後，plugin 會自動提醒 Claude「寫文件前先載入 `astack:writing-documentation`」，不用另外寫進 CLAUDE.md。要關閉時，啟動 Claude Code 前設定環境變數 `ASTACK_SESSION_HOOK=off`。
 - 更新：
 
   ```bash
@@ -95,4 +96,5 @@ agy plugin list
 .claude-plugin/marketplace.json            Claude Code 的 marketplace
 plugins/astack/.claude-plugin/plugin.json  plugin 設定
 plugins/astack/skills/<skill>/SKILL.md     skill 本體
+plugins/astack/hooks/                      Claude Code 開場提醒（SessionStart hook）
 ```

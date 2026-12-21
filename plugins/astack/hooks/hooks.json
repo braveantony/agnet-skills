@@ -1,0 +1,16 @@
+{
+  "description": "對話開始、恢復、清空與壓縮後，提醒寫文件前先載入 astack:writing-documentation。設定環境變數 ASTACK_SESSION_HOOK=off 可關閉。",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
