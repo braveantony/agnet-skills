@@ -1,0 +1,10 @@
+{
+  "name": "astack",
+  "version": "0.1.0",
+  "description": "writing-documentation（文件撰寫規範，含 Diátaxis 與 GitHub Pages + Docusaurus 網站設定）、k8s-network-diagram（K8s 網路與封包路徑圖）。",
+  "author": {"name": "braveantony", "url": "https://github.com/braveantony"},
+  "homepage": "https://github.com/braveantony/agnet-skills",
+  "repository": "https://github.com/braveantony/agnet-skills",
+  "license": "Apache-2.0",
+  "keywords": ["documentation", "diataxis", "docusaurus", "kubernetes", "network-diagram"]
+}

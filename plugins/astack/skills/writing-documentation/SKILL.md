@@ -28,6 +28,7 @@ description: 使用者對所有產出文件的固定要求，包含頁面寫法�
 - 網站結構：拆頁、首頁、左側選單、說明頁、維運與疑難排解頁 → [references/site-structure.md](references/site-structure.md)
 - 判斷一頁屬於哪一類，或寫 tutorial、how-to、reference、explanation → 先讀 [references/site-structure.md](references/site-structure.md) 的「Diátaxis」一節，它會指到 `diataxis/references/` 裡對應的檔案
 - README → [diataxis/references/readmes.md](diataxis/references/readmes.md) 與 `diataxis/templates/`
+- 建立或設定文件網站（GitHub Pages + Docusaurus）、本機預覽 → [references/docs-site.md](references/docs-site.md)
 - 預覽、push、完成回報 → [references/publishing.md](references/publishing.md)
 
 ## 檔案來源
