@@ -1,0 +1,3 @@
+source: https://github.com/joshuadavidthomas/agent-skills/tree/889671c291e627b62abadb16f585675386dcefd0/writing-documentation
+installed: 2026-12-21 10:38
+note: 原本的 diataxis skill 已在上游 commit a4a7c0f（2026-12-18）併入 writing-documentation
