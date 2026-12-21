@@ -6,7 +6,8 @@
 
 | Skill | 用途 |
 |---|---|
-| [writing-documentation](plugins/astack/skills/writing-documentation/) | 產出文件時的固定規範，以漸進式披露組織：SKILL.md 只放每次都要遵守的規則與索引，細節依工作讀 `references/`（手冊格式、驗證與存證、asciinema 錄影腳本、網頁截圖、架構圖、網站結構、GitHub Pages + Docusaurus 網站設定、發布）。網站結構採 Diátaxis，原文收在 `diataxis/`（來自 joshuadavidthomas/agent-skills，MIT） |
+| [writing-documentation](plugins/astack/skills/writing-documentation/) | 產出文件時的固定規範，以漸進式披露組織：SKILL.md 只放每次都要遵守的規則與索引，細節依工作讀 `references/`（手冊格式、驗證、網頁截圖、架構圖、網站結構、GitHub Pages + Docusaurus 網站設定、發布）。網站結構採 Diátaxis，原文收在 `diataxis/`（來自 joshuadavidthomas/agent-skills，MIT） |
+| [recorded-runs](plugins/astack/skills/recorded-runs/) | 在實機主機上執行指令時的錄影存證：步驟檔標明主機與帳號，用 `scripts/rec.sh` 以 asciinema 錄影並轉成 txt，依完成標記與 PASS 判斷決定成功，重跑存成 `-a2`、`-a3` 不覆蓋。建置、改設定、驗證、排除問題都適用，不限於寫文件 |
 | [k8s-network-diagram](plugins/astack/skills/k8s-network-diagram/) | 畫 K8s 網路／封包路徑圖，節點、Pod、網卡、IP 依實際環境動態帶入。兩種風格：平面圖（One Light SVG＋步驟欄）、3D 互動頁（可旋轉、封包動畫、逐步播放，標籤自動避讓不擋圖） |
 
 ## 安裝
@@ -29,7 +30,7 @@ claude plugin install astack@astack
 ```
 
 - 開新的對話後，skill 以 `astack:` 開頭呼叫，例如 `/astack:writing-documentation`。
-- 開場提醒：每次對話開始、恢復、清空或壓縮後，plugin 會自動提醒 Claude「寫文件前先載入 `astack:writing-documentation`」，不用另外寫進 CLAUDE.md。要關閉時，啟動 Claude Code 前設定環境變數 `ASTACK_SESSION_HOOK=off`。
+- 開場提醒：每次對話開始、恢復、清空或壓縮後，plugin 會自動提醒 Claude「寫文件前先載入 `astack:writing-documentation`；在主機上建置、改設定、驗證前先載入 `astack:recorded-runs`」，不用另外寫進 CLAUDE.md。要關閉時，啟動 Claude Code 前設定環境變數 `ASTACK_SESSION_HOOK=off`。
 - 更新：
 
   ```bash
@@ -72,7 +73,7 @@ mkdir -p ~/.agents/skills
 ln -s ~/.local/share/astack/plugins/astack/skills/* ~/.agents/skills/
 ```
 
-- 確認：`opencode debug skill` 的輸出裡有 `writing-documentation` 與 `k8s-network-diagram`。
+- 確認：`opencode debug skill` 的輸出裡有 `writing-documentation`、`recorded-runs` 與 `k8s-network-diagram`。
 - 呼叫：OpenCode 依 skill 的說明自動載入。
 - 更新：`git pull` 後重開 OpenCode。
 
@@ -92,15 +93,18 @@ agy plugin list
 
 ## 搭配 pstack
 
-同時裝了 [pstack](https://github.com/michael-denyer/pstack-claude) 時，加裝一份 playbook，讓 pstack 的 `poteto-mode` 把中文文件的工作交給 `astack:writing-documentation`：
+同時裝了 [pstack](https://github.com/michael-denyer/pstack-claude) 時，加裝兩份 playbook，讓 pstack 的 `poteto-mode` 把對應的工作交給 astack：
 
 ```bash
 mkdir -p ~/.agents/playbooks
-curl -fsSL -o ~/.agents/playbooks/writing-docs.md \
-  https://raw.githubusercontent.com/braveantony/agnet-skills/main/plugins/astack/playbooks/writing-docs.md
+for p in writing-docs recorded-runs; do
+  curl -fsSL -o ~/.agents/playbooks/$p.md \
+    https://raw.githubusercontent.com/braveantony/agnet-skills/main/plugins/astack/playbooks/$p.md
+done
 ```
 
-- 分工：中文文件用 `astack:writing-documentation`；英文的 commit message、PR 描述，照 pstack 原本的規則用 `technical-writing` 加 `unslop`。
+- `writing-docs.md`：中文文件用 `astack:writing-documentation`；英文的 commit message、PR 描述，照 pstack 原本的規則用 `technical-writing` 加 `unslop`。
+- `recorded-runs.md`：在主機上建置、改設定、驗證時，用 `astack:recorded-runs` 錄影存證，當作完成的證據。
 - 要放實體檔案，不能用符號連結：Claude Code 找檔案時不會跟著符號連結，pstack 會讀不到這份 playbook。
 - 更新：重新執行同一個 `curl` 指令。
 - 沒裝 pstack 時不需要這一步。
