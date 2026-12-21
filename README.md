@@ -110,16 +110,120 @@ done
 - 更新：重新執行同一個 `curl` 指令。
 - 沒裝 pstack 時不需要這一步。
 
-## 第一次使用
+## 準備工具：setup
 
-裝好 plugin 後，請 Claude 執行 `astack:setup`，或自己執行：
+astack 的其他 skill 會用到 asciinema、Node.js、Docusaurus、Playwright，版本全部定在 [`versions.env`](plugins/astack/skills/setup/versions.env)。第一次在一台主機上使用 astack、換主機，或工具找不到、版本不對時，先用 `setup` 檢查。
 
-```bash
-<astack>/skills/setup/scripts/setup.sh check     # 只檢查
-<astack>/skills/setup/scripts/setup.sh install   # 安裝缺少的工具
+工具分兩類：
+
+- **單一執行檔**：asciinema。下載官方執行檔到 `~/.local/bin`，核對 sha256。
+- **整套工具**：Node.js、Docusaurus、Playwright。不裝在主機上，每次用暫時的 container 執行，主機只需要 podman 或 docker。
+
+### 讓 Claude 處理
+
+在 Claude Code 輸入：
+
+```text
+/astack:setup
 ```
 
-`<astack>` 是 astack plugin 的資料夾，例如 Claude Code 的 `~/.claude/plugins/cache/astack/astack/<版本>/`，或 clone 下來的 `~/.local/share/astack/plugins/astack/`。各工具定版的版本列在每個版本的 release note。
+Claude 會先檢查，把缺少的工具列出來，你同意後才安裝。開場提醒也會在新主機上自動叫用它。
+
+### 自己執行
+
+先進入 setup 的資料夾：
+
+```bash
+cd ~/.claude/plugins/cache/astack/astack/<版本>/skills/setup
+```
+
+- Claude Code 裝的 plugin 在上面這個位置，`<版本>` 例如 `0.6.0`。
+- Codex CLI、OpenCode、agy 用 clone 下來的 repo：`~/.local/share/astack/plugins/astack/skills/setup`。
+
+#### 1. 檢查工具
+
+```bash
+scripts/setup.sh check
+```
+
+只讀取，不改任何東西。每一行是一個工具，依序是狀態、名稱、版本、說明，全部可用時結束碼為 0。乾淨的 Rocky Linux 9 上的結果：
+
+```text
+狀態    工具      版本    說明
+OK      bash      5.1.8   系統工具
+OK      git       2.52.1  系統工具
+OK      curl      7.76.1  系統工具
+OK      ssh       9.9     系統工具
+OK      sudo      1.9.17  系統工具
+OK      python3   3.9.25  系統工具
+缺少    asciinema -       定版 3.2.1，執行 setup.sh install
+OK      PATH      -       包含 /home/user/.local/bin
+缺少    引擎      -       需要 podman 或 docker
+```
+
+- `缺少` 或 `版本不符` 的 asciinema、PATH：執行下一步的 `install`。
+- `缺少` 的系統工具或引擎：用套件管理員安裝，例如 `sudo dnf install podman`。setup 不安裝系統套件。
+- `未下載` 的 image：不用處理，第一次使用時會自動下載，也可以先執行 `pull`。
+
+#### 2. 安裝缺少的工具
+
+```bash
+scripts/setup.sh install
+```
+
+- 下載定版的 asciinema 到 `~/.local/bin`，sha256 不符就不安裝。
+- PATH 上已經有定版的版本時，不論裝在哪裡都不重裝，可以重複執行。
+- PATH 裡沒有 `~/.local/bin` 時，在 `~/.bashrc` 補一段，只補一次。RHEL、Rocky 的 `~/.bashrc` 預設已經有，這時不會改。
+
+#### 3. 先下載 container image
+
+```bash
+scripts/setup.sh pull
+```
+
+- 下載 Node.js 與 Playwright 的 image，以 tag 加 digest 鎖定，每次拉到的內容相同。
+- Playwright 的 image 解壓縮後約 3.6 GB，Node.js 約 250 MB。先下載可以避免第一次使用時等太久。
+
+#### 4. 再檢查一次
+
+```bash
+scripts/setup.sh check
+```
+
+全部是 `OK` 就完成了。
+
+### 連不到 GitHub 的主機
+
+主機只連得到內部 registry，例如 Harbor 時，在可上網的主機把 asciinema 包成 image：
+
+```bash
+scripts/setup.sh install
+mkdir -p /tmp/astack-tools
+cp ~/.local/bin/asciinema /tmp/astack-tools/
+podman build -f Containerfile.tools -t <registry>/astack-tools:3.2.1 /tmp/astack-tools
+podman push <registry>/astack-tools:3.2.1
+```
+
+- `<registry>`：內部 registry 的位址與專案，例如 `harbor.example.internal/library`。
+- tag 用 asciinema 的版本號。
+
+到連不到 GitHub 的主機上，從這個 image 安裝：
+
+```bash
+export ASTACK_TOOLS_IMAGE=<registry>/astack-tools:3.2.1
+scripts/setup.sh install
+```
+
+- 用暫時的 container 把執行檔複製出來，container 隨即刪除。
+- 一樣核對 sha256，image 內容被換過也會被擋下。
+- Node.js、Playwright 的 image 改從內部 registry 的 proxy cache 拉取。
+
+### 其他指令
+
+- `scripts/setup.sh engine`：印出偵測到的 container 引擎，依序找 `podman`、`docker`、`sudo docker`。其他 skill 用它決定怎麼執行 container。
+- `scripts/check-pins.sh`：確認各 skill 寫到的工具版本都和 `versions.env` 相同，改版本後執行。
+
+各版本定版的工具版本，列在每個 release note 最後的 `## Tool Versions`。
 
 ## 版本與 release
 

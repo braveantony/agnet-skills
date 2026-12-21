@@ -76,6 +76,9 @@ install_path() {
 
 install_asciinema() {
   local cur name sha tmp e id
+  # PATH 上已經是定版的版本（不論裝在哪裡）就不重裝
+  cur=$(command -v asciinema >/dev/null 2>&1 && ver asciinema --version || true)
+  if [ "$cur" = "$ASCIINEMA_VERSION" ]; then echo "asciinema $cur 已在 $(command -v asciinema)"; return 0; fi
   cur=$( [ -x "$BIN/asciinema" ] && ver "$BIN/asciinema" --version || true)
   if [ "$cur" = "$ASCIINEMA_VERSION" ]; then echo "asciinema $cur 已在 $BIN"; return 0; fi
   read -r name sha < <(arch_sha) || { echo "不支援的架構：$(uname -m)" >&2; return 1; }
