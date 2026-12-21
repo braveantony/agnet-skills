@@ -48,7 +48,7 @@ kubectl -n kube-system exec <cilium-pod> -- cilium-dbg endpoint list \
 |---|---|
 | `interface-name` | 主機 netns 中的網卡名稱 |
 | `interface-index` | 主機 netns 中的網卡 index |
-| `container-interface-name` | 容器 netns 中的網卡名稱 |
+| `container-interface-name` | container netns 中的網卡名稱 |
 | `mac` / `host-mac` | 兩端的 MAC |
 | `addressing` | 指派給此 endpoint 的 IPv4／IPv6 |
 

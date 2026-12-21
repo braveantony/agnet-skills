@@ -8,6 +8,7 @@
 |---|---|
 | [writing-documentation](plugins/astack/skills/writing-documentation/) | 產出文件時的固定規範，以漸進式披露組織：SKILL.md 只放每次都要遵守的規則與索引，細節依工作讀 `references/`（手冊格式、驗證、網頁截圖、架構圖、網站結構、GitHub Pages + Docusaurus 網站設定、發布）。網站結構採 Diátaxis，原文收在 `diataxis/`（來自 joshuadavidthomas/agent-skills，MIT） |
 | [recorded-runs](plugins/astack/skills/recorded-runs/) | 在實機主機上執行指令時的錄影存證：步驟檔標明主機與帳號，用 `scripts/rec.sh` 以 asciinema 錄影並轉成 txt，依完成標記與 PASS 判斷決定成功，重跑存成 `-a2`、`-a3` 不覆蓋。建置、改設定、驗證、排除問題都適用，不限於寫文件 |
+| [setup](plugins/astack/skills/setup/) | 檢查並安裝其他 skill 需要的工具，版本全部定在 `versions.env`：asciinema 這類單一執行檔下載到 `~/.local/bin` 並核對 sha256；Node.js、Docusaurus、Playwright 不裝在主機上，用 tag 加 digest 鎖定的 image 以暫時的 container 執行。連不到 GitHub 的主機可改從內部 registry 的 image 安裝 |
 | [k8s-network-diagram](plugins/astack/skills/k8s-network-diagram/) | 畫 K8s 網路／封包路徑圖，節點、Pod、網卡、IP 依實際環境動態帶入。兩種風格：平面圖（One Light SVG＋步驟欄）、3D 互動頁（可旋轉、封包動畫、逐步播放，標籤自動避讓不擋圖） |
 
 ## 安裝
@@ -73,7 +74,7 @@ mkdir -p ~/.agents/skills
 ln -s ~/.local/share/astack/plugins/astack/skills/* ~/.agents/skills/
 ```
 
-- 確認：`opencode debug skill` 的輸出裡有 `writing-documentation`、`recorded-runs` 與 `k8s-network-diagram`。
+- 確認：`opencode debug skill` 的輸出裡有 `writing-documentation`、`recorded-runs`、`setup` 與 `k8s-network-diagram`。
 - 呼叫：OpenCode 依 skill 的說明自動載入。
 - 更新：`git pull` 後重開 OpenCode。
 
@@ -109,6 +110,17 @@ done
 - 更新：重新執行同一個 `curl` 指令。
 - 沒裝 pstack 時不需要這一步。
 
+## 第一次使用
+
+裝好 plugin 後，請 Claude 執行 `astack:setup`，或自己執行：
+
+```bash
+<astack>/skills/setup/scripts/setup.sh check     # 只檢查
+<astack>/skills/setup/scripts/setup.sh install   # 安裝缺少的工具
+```
+
+`<astack>` 是 astack plugin 的資料夾，例如 Claude Code 的 `~/.claude/plugins/cache/astack/astack/<版本>/`，或 clone 下來的 `~/.local/share/astack/plugins/astack/`。各工具定版的版本列在每個版本的 release note。
+
 ## 版本與 release
 
 版本號採 `vX.Y.Z`，每個版本都有 GitHub Release，release note 照 [Cilium](https://github.com/cilium/cilium/releases) 的格式：
@@ -119,13 +131,14 @@ done
   - **Bugfixes**：修正錯誤。
   - **CI Changes**：GitHub Actions 的改動。
   - **Misc Changes**：README 等說明文件。
+- 最後一段 `## Tool Versions` 列出這一版定版的工具版本，image 附 digest，和 Cilium 的 `## Docker Manifests` 一樣。
 - 每一項寫一句說明，結尾附上 commit 或 PR 與作者，例如 `(braveantony/agnet-skills@2998c5c, @braveantony)`。
 
 發新版的步驟：
 
 1. `plugins/astack/.claude-plugin/plugin.json` 與 `.claude-plugin/marketplace.json` 的 `version` 一起加一。
-2. 新增 `releases/vX.Y.Z.md`，寫這一版的 release note。
-3. 推到 `main`。GitHub Actions 會先確認兩個版本號相同、release note 存在，再建立 tag 與 GitHub Release。
+2. 新增 `releases/vX.Y.Z.md`，寫這一版的 release note。改了工具版本時，照 `setup` skill 的「更新定版」做。
+3. 推到 `main`。GitHub Actions 會先確認兩個版本號相同、release note 存在，也確認各 skill 寫到的工具版本和 `versions.env` 一致，再建立 tag 與 GitHub Release。
 
 已安裝的使用者執行 `claude plugin update astack@astack` 就會更新到新版。
 

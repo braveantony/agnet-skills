@@ -1,0 +1,4 @@
+# 給連不到 GitHub 的主機用：把定版的 asciinema 執行檔包成 image，推到內部 registry。
+# 建置前先在可上網的主機執行 setup.sh install，再把 ~/.local/bin/asciinema 複製到建置資料夾。
+FROM scratch
+COPY asciinema /usr/local/bin/asciinema

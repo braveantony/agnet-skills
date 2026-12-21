@@ -10,8 +10,12 @@ case $out in */*|.*) echo "out-dir-name must be a plain folder name inside <dir>
   cat "$dir/index.html"; printf '%s' '</body></html>'; } > "$dir/test.html"
 [ -f "$dir/final.png" ] || echo "WARN: $dir/final.png is missing; the 平面圖 tab will show a broken image" >&2
 cp "$here/overlap.mjs" "$dir/.overlap.mjs"   # generic: it reads model boxes and steps from the page
-podman run --rm -e OUT="$out" -v "$dir":/w:Z mcr.microsoft.com/playwright:v1.49.1-noble \
-  sh -c 'cd /tmp && { npm i -s playwright@1.49.1 >/dev/null 2>&1 || { echo "ERR npm install playwright failed (no network?)"; exit 1; }; } && cp /w/.overlap.mjs /tmp/overlap.mjs && cd /w && node -e "import(\"/tmp/overlap.mjs\").catch((e) => { console.log(\"ERR\", String(e && e.message || e).split(\"\\n\")[0]); process.exit(1); })"' < /dev/null ||
+# Pinned versions and the container engine come from the astack setup skill
+setup=$here/../../../../setup
+. "$setup/versions.env"
+engine=$("$setup/scripts/setup.sh" engine) || exit 3
+$engine run --rm -e OUT="$out" -e PW="$PLAYWRIGHT_VERSION" -v "$dir":/w:Z "$PLAYWRIGHT_IMAGE" \
+  sh -c 'cd /tmp && { npm i -s "playwright@$PW" >/dev/null 2>&1 || { echo "ERR npm install playwright failed (no network?)"; exit 1; }; } && cp /w/.overlap.mjs /tmp/overlap.mjs && cd /w && node -e "import(\"/tmp/overlap.mjs\").catch((e) => { console.log(\"ERR\", String(e && e.message || e).split(\"\\n\")[0]); process.exit(1); })"' < /dev/null ||
   { echo "RESULT ERROR: the measurement did not finish (look for ERR lines above, usually a JavaScript error in index.html)"; exit 3; }
 python3 -I - "$dir/$out/overlap.json" "$dir/final.png" <<'PY'
 import json, sys

@@ -63,12 +63,14 @@
 2. 加灰底：`chips.mjs raw.svg final.svg`，它在 Chromium 裡量每個 `tspan.v` 的實際寬度，在文字下層插入灰底框。
 3. 轉 PNG：`svg2png.mjs final.svg final.png`，依 viewBox 決定尺寸，1.5 倍解析度。
 
-兩支腳本在 `<skill>/styles/flat/scripts/`（`<skill>` 是這個 skill 的資料夾）。預設用容器執行：先 `cd` 到放 `raw.svg` 的工作資料夾，把腳本複製進來，只掛載這個資料夾（`:Z` 會改掛載資料夾的 SELinux 標籤，所以不要直接掛 skill 的資料夾）：
+兩支腳本在 `<skill>/styles/flat/scripts/`（`<skill>` 是這個 skill 的資料夾，`<astack>` 是 astack plugin 的資料夾）。預設用 container 執行：先 `cd` 到放 `raw.svg` 的工作資料夾，把腳本複製進來，只掛載這個資料夾（`:Z` 會改掛載資料夾的 SELinux 標籤，所以不要直接掛 skill 的資料夾）：
 
 ```bash
 cp <skill>/styles/flat/scripts/chips.mjs <skill>/styles/flat/scripts/svg2png.mjs .
-podman run --rm -v "$PWD:/w:Z" mcr.microsoft.com/playwright:v1.49.1-noble sh -c \
-  "cd /tmp && { npm i playwright@1.49.1 >/dev/null 2>&1 || { echo ERR npm install failed; exit 1; }; } && cp /w/chips.mjs /w/svg2png.mjs /tmp/ && \
+. <astack>/skills/setup/versions.env   # 定版的 PLAYWRIGHT_IMAGE、PLAYWRIGHT_VERSION
+E=$(<astack>/skills/setup/scripts/setup.sh engine)   # podman、docker 或 sudo docker
+$E run --rm -v "$PWD:/w:Z" "$PLAYWRIGHT_IMAGE" sh -c \
+  "cd /tmp && { npm i playwright@$PLAYWRIGHT_VERSION >/dev/null 2>&1 || { echo ERR npm install failed; exit 1; }; } && cp /w/chips.mjs /w/svg2png.mjs /tmp/ && \
    node /tmp/chips.mjs /w/raw.svg /w/final.svg && node /tmp/svg2png.mjs /w/final.svg /w/final.png"
 ```
 

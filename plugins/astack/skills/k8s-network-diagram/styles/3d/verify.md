@@ -6,12 +6,12 @@
 sh <skill>/styles/3d/scripts/run-overlap.sh <放 index.html 和 scene-glb.txt 的資料夾> [輸出資料夾名稱]
 ```
 
-主機上要有 `podman`（跑 Playwright 容器）和 `python3`（彙總結果），第一次執行會下載容器映像檔。
+主機上要有 `podman` 或 `docker`（跑 Playwright container）和 `python3`（彙總結果），可以先用 `astack:setup` 檢查。第一次執行會下載 image。
 
 第二個參數只能是資料夾名稱（不能有 `/`，也不能以 `.` 開頭），輸出放在 `<資料夾>/<名稱>/`。腳本會在那個資料夾留下 `test.html`、`.overlap.mjs` 和輸出資料夾（預設 `out/`），發布時不要一起傳上去。下面的路徑都以預設的 `out/` 為例。
 
 - 先把 `index.html` 包上和 Artifact 平台相同的外殼（含 `[hidden]{display:none!important}`），存成 `test.html`。
-- 再用 `mcr.microsoft.com/playwright:v1.49.1-noble` 容器、swiftshader 軟體繪圖執行 `overlap.mjs`。
+- 再用 `astack:setup` 的 `versions.env` 定版的 Playwright image（`PLAYWRIGHT_IMAGE`）、swiftshader 軟體繪圖執行 `overlap.mjs`。
 - 最後印出各項結果，最後一行是總結 `RESULT PASS` 或 `RESULT FAIL`：
   - `states N | failing N | leader crossings N`，有問題的狀態列在下面；
   - `parts ok` 或 `parts FAIL`：手機清單的檢查；
@@ -19,9 +19,9 @@ sh <skill>/styles/3d/scripts/run-overlap.sh <放 index.html 和 scene-glb.txt �
   - `marker hidden ... | rel labels missing ... | overview labels missing ...`：每一步的圓圈和相關標籤、桌面總覽的標籤有沒有消失；
   - `page errors N`：頁面自己丟出的 JavaScript 錯誤（含 timer、事件處理、render loop 裡的），不是 0 就是 `RESULT FAIL`；
   - 最後 `RESULT PASS` 時 exit code 是 0，`RESULT FAIL` 時是 1。
-  - 量測沒跑完（常見是 `index.html` 的語法錯誤，頁面根本跑不起來），頁面載入時的資料檢查失敗（`ERR data check: ...`，例如 `STEPS[].rel`、`LABEL_BOX` 指向不存在的鍵），或量測直接呼叫的函式（例如 `go()`）丟出錯誤時，最後一行是 `RESULT ERROR`，exit code 是 3，往上找**第一行** `ERR` 看原因；後面的 `ERR page.evaluate: ...`（例如 `scene is not defined`）通常是它引起的連鎖錯誤。`ERR npm install ... failed` 代表容器裡裝不了 Playwright（多半是沒有網路），和頁面無關。參數錯誤或資料夾裡沒有 `index.html` 時 exit code 是 2。`model.json` 的 `meshes` 是 0，代表 `scene-glb.txt` 沒載入。
+  - 量測沒跑完（常見是 `index.html` 的語法錯誤，頁面根本跑不起來），頁面載入時的資料檢查失敗（`ERR data check: ...`，例如 `STEPS[].rel`、`LABEL_BOX` 指向不存在的鍵），或量測直接呼叫的函式（例如 `go()`）丟出錯誤時，最後一行是 `RESULT ERROR`，exit code 是 3，往上找**第一行** `ERR` 看原因；後面的 `ERR page.evaluate: ...`（例如 `scene is not defined`）通常是它引起的連鎖錯誤。`ERR npm install ... failed` 代表 container 裡裝不了 Playwright（多半是沒有網路），和頁面無關。參數錯誤或資料夾裡沒有 `index.html` 時 exit code 是 2。`model.json` 的 `meshes` 是 0，代表 `scene-glb.txt` 沒載入。
 - 資料夾裡沒有 `final.png` 時，開頭和 `RESULT` 前一行都會印 `WARN`：量測照跑、不算進 `RESULT`，但發布後「平面圖」分頁會破圖。
-- 輸出資料夾裡有：每個狀態的截圖、`overlap.json`、`parts.json`、`model.json`、`checks.json`、手機整頁截圖 `phone-full.png`，手機橫放 `phone-land-<N>.png`、按「回到全圖」之後的 `phone-reset.png`，以及每組併成一張的 `sheet-desk.png`、`sheet-deskfull.png`（2 欄）、`sheet-phone.png`、`sheet-phonefull.png`（4 欄）。併圖用容器裡的 Chromium，不需要 PIL。
+- 輸出資料夾裡有：每個狀態的截圖、`overlap.json`、`parts.json`、`model.json`、`checks.json`、手機整頁截圖 `phone-full.png`，手機橫放 `phone-land-<N>.png`、按「回到全圖」之後的 `phone-reset.png`，以及每組併成一張的 `sheet-desk.png`、`sheet-deskfull.png`（2 欄）、`sheet-phone.png`、`sheet-phonefull.png`（4 欄）。併圖用 container 裡的 Chromium，不需要 PIL。
 
 **34 個狀態**（範例的數字。步驟數、障礙物都從頁面讀，`overlap.mjs` 不用改）：
 - 桌面 1440×900、手機 390×844，各分一般和全螢幕：總覽 + 每一步，7 步時共 32 個；

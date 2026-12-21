@@ -1,6 +1,6 @@
 # 文件網站：GitHub Pages + Docusaurus
 
-建立或調整文件網站時讀這份。以下做法都在實際網站上用過：Docusaurus 3.10、Node 22，以 GitHub Actions 部署到 GitHub Pages。
+建立或調整文件網站時讀這份。以下做法都在實際網站上用過，以 GitHub Actions 部署到 GitHub Pages。Docusaurus、Node.js、Playwright 的版本照 `astack:setup` 的 `versions.env`，文中的 `<astack>` 是 astack plugin 的資料夾。
 
 ## 專案結構
 
@@ -163,7 +163,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26.15.1
           cache: npm
       - run: npm ci
       - name: 確認沒有內部識別資訊
@@ -193,7 +193,9 @@ jobs:
 不用在主機上裝 Node，用 container 建置，再用簡單的 HTTP 伺服器預覽：
 
 ```bash
-docker run --rm -v "$PWD":/app:Z -w /app node:22-alpine sh -c 'npm ci && npm run build'
+. <astack>/skills/setup/versions.env   # 定版的 NODE_IMAGE
+E=$(<astack>/skills/setup/scripts/setup.sh engine)   # podman、docker 或 sudo docker
+$E run --rm -v "$PWD":/app:Z -w /app "$NODE_IMAGE" sh -c 'npm ci && npm run build'
 mkdir -p <預覽目錄> && rm -rf <預覽目錄>/<repo 名稱> && cp -r build <預覽目錄>/<repo 名稱>
 python3 -m http.server <埠號> --bind 127.0.0.1 --directory <預覽目錄>
 ```

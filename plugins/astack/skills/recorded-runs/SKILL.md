@@ -19,7 +19,7 @@ description: 在實機主機上執行指令時的錄影存證規則：用 asciin
 
 - [scripts/rec.sh](scripts/rec.sh)：錄一個步驟檔，產生 `.cast` 與 `.txt`，並判斷成功或失敗。
 - [scripts/retxt.sh](scripts/retxt.sh)：轉檔失敗時，從既有的 `.cast` 重新產生 `.txt`，錄影本身不動。
-- 需要 asciinema 3 以上。
+- asciinema 用 `astack:setup` 定版的版本，沒有或版本不對時先執行 `astack:setup`。
 
 把兩個腳本複製到專案的 `tools/`，存證和專案放在同一個 repo。
 

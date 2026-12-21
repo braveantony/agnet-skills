@@ -20,6 +20,8 @@ jobs:
           m=$(jq -r '.plugins[] | select(.name == "astack") | .version' .claude-plugin/marketplace.json)
           [ "$v" = "$m" ] || { echo "plugin.json 是 $v，marketplace.json 是 $m，兩者要相同"; exit 1; }
           [ -f "releases/v$v.md" ] || { echo "缺少 releases/v$v.md"; exit 1; }
+      - name: 確認各 skill 的工具版本和 versions.env 一致
+        run: bash plugins/astack/skills/setup/scripts/check-pins.sh
       - name: 建立缺少的 tag 與 release
         env:
           GH_TOKEN: ${{ github.token }}
