@@ -1,0 +1,35 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 確認版本號與 release note
+        run: |
+          v=$(jq -r .version plugins/astack/.claude-plugin/plugin.json)
+          m=$(jq -r '.plugins[] | select(.name == "astack") | .version' .claude-plugin/marketplace.json)
+          [ "$v" = "$m" ] || { echo "plugin.json 是 $v，marketplace.json 是 $m，兩者要相同"; exit 1; }
+          [ -f "releases/v$v.md" ] || { echo "缺少 releases/v$v.md"; exit 1; }
+      - name: 建立缺少的 tag 與 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in $(ls releases/v*.md | sort -V); do
+            t=$(basename "$f" .md)
+            if gh release view "$t" >/dev/null 2>&1; then continue; fi
+            if git rev-parse -q --verify "refs/tags/$t" >/dev/null; then
+              gh release create "$t" --title "${t#v}" --notes-file "$f"
+            else
+              gh release create "$t" --target "$GITHUB_SHA" --title "${t#v}" --notes-file "$f"
+            fi
+          done

@@ -1,12 +1,12 @@
 {
   "name": "astack",
   "owner": {"name": "braveantony", "url": "https://github.com/braveantony"},
-  "description": "braveantony 的 Claude Code skills：文件撰寫規範與 Kubernetes 網路圖。",
+  "description": "braveantony 的 Claude Code skills：文件撰寫規範、實機錄影存證與 Kubernetes 網路圖。",
   "plugins": [
     {
       "name": "astack",
       "source": "./plugins/astack",
-      "description": "writing-documentation（文件撰寫規範，含 Diátaxis 與 GitHub Pages + Docusaurus 網站設定）、k8s-network-diagram（K8s 網路與封包路徑圖）。",
+      "description": "writing-documentation（文件撰寫規範，含 Diátaxis 與 GitHub Pages + Docusaurus 網站設定）、recorded-runs（實機錄影存證）、k8s-network-diagram（K8s 網路與封包路徑圖）。",
       "version": "0.5.0"
     }
   ]

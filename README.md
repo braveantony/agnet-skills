@@ -109,6 +109,26 @@ done
 - 更新：重新執行同一個 `curl` 指令。
 - 沒裝 pstack 時不需要這一步。
 
+## 版本與 release
+
+版本號採 `vX.Y.Z`，每個版本都有 GitHub Release，release note 照 [Cilium](https://github.com/cilium/cilium/releases) 的格式：
+
+- `Summary of Changes` 底下依類別分段，沒有內容的類別不列：
+  - **Major Changes**：使用方式會變的改動，例如新增或移除 skill、搬移檔案。
+  - **Minor Changes**：新功能或規則調整，原本的用法不受影響。
+  - **Bugfixes**：修正錯誤。
+  - **CI Changes**：GitHub Actions 的改動。
+  - **Misc Changes**：README 等說明文件。
+- 每一項寫一句說明，結尾附上 commit 或 PR 與作者，例如 `(braveantony/agnet-skills@2998c5c, @braveantony)`。
+
+發新版的步驟：
+
+1. `plugins/astack/.claude-plugin/plugin.json` 與 `.claude-plugin/marketplace.json` 的 `version` 一起加一。
+2. 新增 `releases/vX.Y.Z.md`，寫這一版的 release note。
+3. 推到 `main`。GitHub Actions 會先確認兩個版本號相同、release note 存在，再建立 tag 與 GitHub Release。
+
+已安裝的使用者執行 `claude plugin update astack@astack` 就會更新到新版。
+
 ## 結構
 
 ```text
@@ -117,4 +137,6 @@ plugins/astack/.claude-plugin/plugin.json  plugin 設定
 plugins/astack/skills/<skill>/SKILL.md     skill 本體
 plugins/astack/hooks/                      Claude Code 開場提醒（SessionStart hook）
 plugins/astack/playbooks/                  搭配 pstack 的 playbook
+releases/                                  各版本的 release note
+.github/workflows/release.yml              推到 main 時建立 tag 與 GitHub Release
 ```
