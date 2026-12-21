@@ -23,6 +23,7 @@ description: 使用者對所有產出文件的固定要求，包含頁面寫法�
 
 - 寫手冊步驟、指令、參數說明 → [references/manual-format.md](references/manual-format.md)
 - 驗證、存證、執行結果、驗證章節 → [references/verification.md](references/verification.md)
+- 錄影存證（asciinema、步驟檔、成功判斷）→ [references/recording.md](references/recording.md)，腳本在 `scripts/`
 - 網頁操作步驟與截圖 → [references/web-ui-steps.md](references/web-ui-steps.md)
 - 架構圖、流程圖 → [references/diagrams.md](references/diagrams.md)
 - 網站結構：拆頁、首頁、左側選單、說明頁、維運與疑難排解頁 → [references/site-structure.md](references/site-structure.md)
