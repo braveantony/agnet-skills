@@ -1,12 +1,12 @@
 {
   "name": "astack",
   "owner": {"name": "braveantony", "url": "https://github.com/braveantony"},
-  "description": "braveantony 的 Claude Code 外掛：寫中文技術手冊、錄下操作過程、畫 Kubernetes 網路圖。",
+  "description": "braveantony 的 AI coding agent skills：中文技術文件撰寫、實機操作錄影存證、Kubernetes 網路圖繪製",
   "plugins": [
     {
       "name": "astack",
       "source": "./plugins/astack",
-      "description": "讓 AI 幫你寫好讀的中文技術手冊：指令先在真的主機上跑過，並全程錄影留證，也會畫 Kubernetes 網路圖。",
+      "description": "AI coding agent skills：中文技術文件撰寫、實機操作錄影存證、Kubernetes 網路圖繪製",
       "version": "0.6.2"
     }
   ]
