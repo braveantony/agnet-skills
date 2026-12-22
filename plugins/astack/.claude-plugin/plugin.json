@@ -1,6 +1,6 @@
 {
   "name": "astack",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "AI coding agent skills：中文技術文件撰寫、實機操作錄影存證、Kubernetes 網路圖繪製",
   "author": {"name": "braveantony", "url": "https://github.com/braveantony"},
   "homepage": "https://github.com/braveantony/agnet-skills",
