@@ -4,12 +4,20 @@
 
 ## Skills
 
-| Skill | 用途 |
-|---|---|
-| [writing-documentation](plugins/astack/skills/writing-documentation/) | 產出文件時的固定規範，以漸進式披露組織：SKILL.md 只放每次都要遵守的規則與索引，細節依工作讀 `references/`（手冊格式、驗證、網頁截圖、架構圖、網站結構、GitHub Pages + Docusaurus 網站設定、發布）。網站結構採 Diátaxis，原文收在 `diataxis/`（來自 joshuadavidthomas/agent-skills，MIT） |
-| [recorded-runs](plugins/astack/skills/recorded-runs/) | 在實機主機上執行指令時的錄影存證：步驟檔標明主機與帳號，用 `scripts/rec.sh` 以 asciinema 錄影並轉成 txt，依完成標記與 PASS 判斷決定成功，重跑存成 `-a2`、`-a3` 不覆蓋。建置、改設定、驗證、排除問題都適用，不限於寫文件 |
-| [setup](plugins/astack/skills/setup/) | 檢查並安裝其他 skill 需要的工具，版本全部定在 `versions.env`：asciinema 這類單一執行檔下載到 `~/.local/bin` 並核對 sha256；Node.js、Docusaurus、Playwright 不裝在主機上，用 tag 加 digest 鎖定的 image 以暫時的 container 執行。連不到 GitHub 的主機可改從內部 registry 的 image 安裝 |
-| [k8s-network-diagram](plugins/astack/skills/k8s-network-diagram/) | 畫 K8s 網路／封包路徑圖，節點、Pod、網卡、IP 依實際環境動態帶入。兩種風格：平面圖（One Light SVG＋步驟欄）、3D 互動頁（可旋轉、封包動畫、逐步播放，標籤自動避讓不擋圖） |
+Skill 是寫給 AI 的工作說明，AI 遇到對應的工作就會照著做。astack 有四個：
+
+- **準備工具**：[setup](plugins/astack/skills/setup/)
+  - 檢查 astack 要用的工具有沒有裝、版本對不對，你同意後幫你裝好。
+  - 用法見下方的[準備工具](#準備工具setup)。
+- **錄下操作過程**：[recorded-runs](plugins/astack/skills/recorded-runs/)
+  - 在主機上裝服務、改設定或查問題時，把終端機畫面錄下來並轉成文字檔，事後查得到做了什麼、有沒有成功。
+  - 重跑時另存新檔，失敗的紀錄也會留著。
+- **寫文件**：[writing-documentation](plugins/astack/skills/writing-documentation/)
+  - 寫手冊、SOP、README、文件網站或架構圖時，讓 AI 每次都照同一套規則：用字淺顯、每個指令都說明用途、附上實際執行的結果。
+  - 文件怎麼分類，參考 [Diátaxis](https://diataxis.fr/) 這套方法，內容取自 [joshuadavidthomas/agent-skills](https://github.com/joshuadavidthomas/agent-skills)（MIT 授權）。
+- **畫 Kubernetes 網路圖**：[k8s-network-diagram](plugins/astack/skills/k8s-network-diagram/)
+  - 依你的實際環境，畫出封包經過哪些節點、Pod 和網卡。
+  - 可以畫成平面圖，或能旋轉、逐步播放的 3D 網頁。
 
 ## 安裝
 
@@ -87,7 +95,7 @@ agy plugin install ~/.local/share/astack/plugins/astack
 agy plugin list
 ```
 
-- `agy plugin list` 應顯示 `astack`，`Components: 2 skills`。
+- `agy plugin list` 應顯示 `astack`。
 - 呼叫：在 agy 裡用 `/skills` 列出 skill。
 - 更新：`git pull` 後重新執行 `agy plugin install`。
 - 不支援用 marketplace 安裝：agy 1.6.1 讀不懂這個 repo 的 `marketplace.json` 格式。
