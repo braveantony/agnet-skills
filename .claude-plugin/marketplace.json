@@ -7,7 +7,7 @@
       "name": "astack",
       "source": "./plugins/astack",
       "description": "讓 AI 幫你寫好讀的中文技術手冊：指令先在真的主機上跑過，並全程錄影留證，也會畫 Kubernetes 網路圖。",
-      "version": "0.6.1"
+      "version": "0.6.2"
     }
   ]
 }
