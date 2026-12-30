@@ -4,7 +4,7 @@
 
 ## Skills
 
-Skill 是寫給 AI 的工作說明，AI 遇到對應的工作就會照著做。astack 有四個：
+Skill 是寫給 AI 的工作說明，AI 遇到對應的工作就會照著做。astack 有五個：
 
 - **準備工具**：[setup](plugins/astack/skills/setup/)
   - 檢查 astack 要用的工具有沒有裝、版本對不對，你同意後幫你裝好。
@@ -18,6 +18,10 @@ Skill 是寫給 AI 的工作說明，AI 遇到對應的工作就會照著做。a
 - **畫 Kubernetes 網路圖**：[k8s-network-diagram](plugins/astack/skills/k8s-network-diagram/)
   - 依你的實際環境，畫出封包經過哪些節點、Pod 和網卡。
   - 可以畫成平面圖，或能旋轉、逐步播放的 3D 網頁。
+- **用 Podman 部署應用**：[podman-quadlet-deploy](plugins/astack/skills/podman-quadlet-deploy/)
+  - 說「用 podman 建立一個 grafana」，AI 就照同一套規格產生 YAML、建置步驟與維運步驟。
+  - 每個應用用自己的帳號執行，不使用 root，並由 systemd 在開機時自動啟動。
+  - 也可以拿來檢查既有的 Podman 部署是否符合規格。
 
 ## 安裝
 
@@ -82,7 +86,7 @@ mkdir -p ~/.agents/skills
 ln -s ~/.local/share/astack/plugins/astack/skills/* ~/.agents/skills/
 ```
 
-- 確認：`opencode debug skill` 的輸出裡有 `writing-documentation`、`recorded-runs`、`setup` 與 `k8s-network-diagram`。
+- 確認：`opencode debug skill` 的輸出裡有 `writing-documentation`、`recorded-runs`、`setup`、`k8s-network-diagram` 與 `podman-quadlet-deploy`。
 - 呼叫：OpenCode 依 skill 的說明自動載入。
 - 更新：`git pull` 後重開 OpenCode。
 
