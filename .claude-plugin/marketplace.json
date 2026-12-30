@@ -1,13 +1,13 @@
 {
   "name": "astack",
   "owner": {"name": "braveantony", "url": "https://github.com/braveantony"},
-  "description": "braveantony 的 AI coding agent skills：中文技術文件撰寫、實機操作錄影存證、Kubernetes 網路圖繪製",
+  "description": "braveantony 的 AI coding agent skills：中文技術文件撰寫、實機操作錄影存證、Kubernetes 網路圖繪製、Podman 應用部署",
   "plugins": [
     {
       "name": "astack",
       "source": "./plugins/astack",
-      "description": "AI coding agent skills：中文技術文件撰寫、實機操作錄影存證、Kubernetes 網路圖繪製",
-      "version": "0.6.3"
+      "description": "AI coding agent skills：中文技術文件撰寫、實機操作錄影存證、Kubernetes 網路圖繪製、Podman 應用部署",
+      "version": "0.7.0"
     }
   ]
 }

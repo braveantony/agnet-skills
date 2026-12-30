@@ -1,10 +1,10 @@
 {
   "name": "astack",
-  "version": "0.6.3",
-  "description": "AI coding agent skills：中文技術文件撰寫、實機操作錄影存證、Kubernetes 網路圖繪製",
+  "version": "0.7.0",
+  "description": "AI coding agent skills：中文技術文件撰寫、實機操作錄影存證、Kubernetes 網路圖繪製、Podman 應用部署",
   "author": {"name": "braveantony", "url": "https://github.com/braveantony"},
   "homepage": "https://github.com/braveantony/agnet-skills",
   "repository": "https://github.com/braveantony/agnet-skills",
   "license": "Apache-2.0",
-  "keywords": ["documentation", "diataxis", "docusaurus", "asciinema", "kubernetes", "network-diagram"]
+  "keywords": ["documentation", "diataxis", "docusaurus", "asciinema", "kubernetes", "network-diagram", "podman", "quadlet"]
 }

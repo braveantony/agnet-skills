@@ -1,0 +1,9 @@
+# CONFIG_FILE：設定檔檔名，會出現在 Pod 的 CONFIG_DIR 目錄下。
+# 不可以寫入密碼、token、私鑰。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: APP-config
+data:
+  CONFIG_FILE: |
+    設定檔內容

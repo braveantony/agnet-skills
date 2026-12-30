@@ -1,0 +1,54 @@
+# APP：應用名稱，同時是帳號、Pod、服務的名稱。大寫字都要換成填寫表的值。
+# container 的實際名稱是「Pod 名-container 名」，也就是 APP-server。
+apiVersion: v1
+kind: Pod
+metadata:
+  name: APP
+spec:
+  restartPolicy: Always
+  containers:
+    - name: server
+      image: IMAGE:TAG
+      # 應用程式沒有啟動參數時，刪除 args
+      args:
+        - ARG
+      ports:
+        - containerPort: PORT
+          hostPort: PORT
+          hostIP: 127.0.0.1
+          protocol: TCP
+      securityContext:
+        runAsUser: RUN_UID
+        runAsGroup: RUN_GID
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      resources:
+        limits:
+          memory: MEMORY
+      volumeMounts:
+        - name: config
+          mountPath: CONFIG_DIR
+          readOnly: true
+        - name: data
+          mountPath: DATA_DIR
+        # 沒有密碼、金鑰、憑證時，刪除 secrets
+        - name: secrets
+          mountPath: /run/app-secrets
+          readOnly: true
+        # 應用程式不需要暫存目錄時，刪除 tmp
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: config
+      configMap:
+        name: APP-config
+    - name: data
+      persistentVolumeClaim:
+        claimName: APP-data
+    - name: secrets
+      persistentVolumeClaim:
+        claimName: APP-secrets
+    - name: tmp
+      emptyDir: {}
